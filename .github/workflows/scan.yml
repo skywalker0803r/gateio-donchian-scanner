@@ -1,0 +1,36 @@
+name: Gate.io Donchian Turtle Scanner
+
+on:
+  schedule:
+    - cron: '2 */4 * * *'
+  workflow_dispatch:
+
+jobs:
+  scan-and-notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run Donchian Scanner
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          INTERVAL: "4h"
+          MIN_QUOTE_VOLUME_USDT: "1000000"
+          VOL_RATIO_MIN: "1.2"
+          TOP_N: "10"
+        run: python -m src.main
